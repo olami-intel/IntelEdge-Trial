@@ -1,0 +1,261 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IntelEdge™ Protocol v3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      :root {
+        /* Premium Midnight Palette - Deeper and cooler than standard slate */
+        --c-slate-950: #02040a; /* Ultra Dark Background */
+        --c-slate-900: #0b101b; /* Surface Card */
+        --c-slate-800: #1e293b; /* Borders */
+        --c-slate-700: #334155;
+        --c-slate-600: #64748b;
+        --c-slate-500: #94a3b8;
+        --c-slate-400: #cbd5e1;
+        --c-slate-300: #e2e8f0;
+        --c-slate-200: #f1f5f9;
+        --c-slate-100: #f8fafc;
+        
+        --c-white: #ffffff;
+        --c-black: #000000;
+      }
+
+      [data-theme="light"] {
+        /* Inverted Light Mode Palette */
+        --c-slate-950: #f0f4f8; 
+        --c-slate-900: #ffffff; 
+        --c-slate-800: #e2e8f0; 
+        --c-slate-700: #cbd5e1;
+        --c-slate-600: #94a3b8;
+        --c-slate-500: #64748b; 
+        --c-slate-400: #475569; 
+        --c-slate-300: #334155; 
+        --c-slate-200: #0f172a; 
+        --c-slate-100: #1e293b;
+
+        --c-white: #0f172a; 
+        --c-black: #ffffff;
+      }
+
+      body {
+        background-color: var(--c-slate-950);
+        color: var(--c-slate-200);
+        transition: background-color 0.3s ease, color 0.3s ease;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* Transitions for smooth theme switching */
+      div, button, input, textarea, span, aside, header {
+        transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+      }
+
+      /* Custom scrollbar - Slimmer and cleaner */
+      ::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent; 
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--c-slate-800); 
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #30D5C8; 
+      }
+
+      /* Technical Grid Pattern */
+      .bg-tech-grid {
+        background-size: 40px 40px;
+        background-image: 
+          linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+        mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+      }
+
+      /* High Visibility Custom Tooltip */
+      [data-tooltip] {
+        position: relative;
+      }
+      [data-tooltip]:hover::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        margin-bottom: 8px;
+        background-color: #f1f5f9; /* Slate 100 (High Contrast White) */
+        color: #0f172a; /* Slate 900 (Dark Text) */
+        padding: 6px 10px;
+        border-radius: 4px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        white-space: nowrap;
+        box-shadow: 0 4px 20px rgba(48, 213, 200, 0.4); /* Stronger Glow */
+        z-index: 1000;
+        pointer-events: none;
+        opacity: 0;
+        animation: tooltip-pop 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        border: 1px solid #30D5C8;
+      }
+      /* Tooltip Arrow */
+      [data-tooltip]:hover::before {
+        content: '';
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        margin-bottom: 2px;
+        border-width: 5px;
+        border-style: solid;
+        border-color: #30D5C8 transparent transparent transparent;
+        z-index: 1000;
+        opacity: 0;
+        animation: tooltip-pop 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      }
+
+      @keyframes tooltip-pop {
+        from { opacity: 0; transform: translateX(-50%) scale(0.9); margin-bottom: 0px; }
+        to { opacity: 1; transform: translateX(-50%) scale(1); margin-bottom: 10px; }
+      }
+
+      /* Global Motion Primitives */
+      @keyframes fade-in {
+        0% { opacity: 0; }
+        100% { opacity: 1; }
+      }
+      
+      @keyframes slide-up-fade {
+        0% { opacity: 0; transform: translateY(20px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes slide-in-right {
+        0% { opacity: 0; transform: translateX(20px); }
+        100% { opacity: 1; transform: translateX(0); }
+      }
+
+      @keyframes scale-in {
+        0% { opacity: 0; transform: scale(0.95); }
+        100% { opacity: 1; transform: scale(1); }
+      }
+      
+      @keyframes pulse-soft {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+      }
+
+      @keyframes shimmer {
+        0% { background-position: -1000px 0; }
+        100% { background-position: 1000px 0; }
+      }
+
+      .animate-fade-in {
+        animation: fade-in 0.5s ease-out forwards;
+      }
+      
+      .animate-slide-up-fade {
+        animation: slide-up-fade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      
+      .animate-slide-in-right {
+        animation: slide-in-right 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      .animate-scale-in {
+        animation: scale-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      
+      .animate-pulse-soft {
+        animation: pulse-soft 3s infinite ease-in-out;
+      }
+
+      /* Stagger Utilities */
+      .delay-100 { animation-delay: 100ms; }
+      .delay-200 { animation-delay: 200ms; }
+      .delay-300 { animation-delay: 300ms; }
+      .delay-500 { animation-delay: 500ms; }
+      .delay-700 { animation-delay: 700ms; }
+    </style>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              white: 'var(--c-white)',
+              black: 'var(--c-black)',
+              slate: {
+                950: 'var(--c-slate-950)',
+                900: 'var(--c-slate-900)',
+                800: 'var(--c-slate-800)',
+                700: 'var(--c-slate-700)',
+                600: 'var(--c-slate-600)',
+                500: 'var(--c-slate-500)',
+                400: 'var(--c-slate-400)',
+                300: 'var(--c-slate-300)',
+                200: 'var(--c-slate-200)',
+                100: 'var(--c-slate-100)',
+              },
+              cyan: {
+                400: '#59e5d9', // Lighter
+                500: '#30D5C8', // Primary Accent (Turquoise)
+                600: '#2abdad', // Darker
+                900: '#164e63',
+              },
+              emerald: {
+                500: '#10b981', // Bullish/BBE
+              },
+              red: {
+                500: '#ef4444', // Bearish/SBE
+              },
+              orange: {
+                500: '#f97316', // Warning
+              }
+            },
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace'],
+            },
+            boxShadow: {
+              'glow': '0 0 20px rgba(48, 213, 200, 0.15)',
+              'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.37)',
+              'premium': '0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+            },
+            backgroundImage: {
+              'glossy': 'linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 100%)',
+              'shine': 'linear-gradient(45deg, transparent 25%, rgba(255,255,255,0.05) 50%, transparent 75%)',
+            }
+          },
+        },
+      }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^19.2.1/",
+    "react": "https://aistudiocdn.com/react@^19.2.1",
+    "zustand": "https://aistudiocdn.com/zustand@^5.0.9",
+    "clsx": "https://aistudiocdn.com/clsx@^2.1.1",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.556.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.1/",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.31.0",
+    "express": "https://esm.sh/express@^5.2.1",
+    "cors": "https://esm.sh/cors@^2.8.5"
+  }
+}
+</script>
+</head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
