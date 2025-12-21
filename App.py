@@ -1,32 +1,70 @@
-import streamlit as st
-import google.generativeai as genai
+# To run this code you need to install the following dependencies:
+# pip install google-genai
 
-# 1. Setup the Title
-st.title("My Nigerian AI Assistant 🇳🇬")
+import base64
+import mimetypes
+import os
+from google import genai
+from google.genai import types
 
-# 2. Securely get the API Key
-# This looks for the key inside Streamlit's "Secrets"
-try:
-    api_key = st.secrets["GOOGLE_API_KEY"]
-    genai.configure(api_key=api_key)
-except FileNotFoundError:
-    st.error("Please add your GOOGLE_API_KEY to Streamlit Secrets!")
-    st.stop()
 
-# 3. Create the Model (The Brain)
-model = genai.GenerativeModel('gemini-1.5-flash')
+def save_binary_file(file_name, data):
+    f = open(file_name, "wb")
+    f.write(data)
+    f.close()
+    print(f"File saved to to: {file_name}")
 
-# 4. Create a Text Box for User Input
-user_input = st.text_input("Ask me anything:")
 
-# 5. When the user types something...
-if user_input:
-    # Show a spinner while thinking
-    with st.spinner("Thinking..."):
-        try:
-            # Ask Gemini
-            response = model.generate_content(user_input)
-            # Display the answer
-            st.write(response.text)
-        except Exception as e:
-            st.error(f"An error occurred: {e}")
+def generate():
+    client = genai.Client(
+        api_key=os.environ.get("GEMINI_API_KEY"),
+    )
+
+    model = "gemini-3-pro-image-preview"
+    contents = [
+        types.Content(
+            role="user",
+            parts=[
+                types.Part.from_text(text="""INSERT_INPUT_HERE"""),
+            ],
+        ),
+    ]
+    tools = [
+        types.Tool(googleSearch=types.GoogleSearch(
+        )),
+    ]
+    generate_content_config = types.GenerateContentConfig(
+        response_modalities=[
+            "IMAGE",
+            "TEXT",
+        ],
+        image_config=types.ImageConfig(
+            image_size="1K",
+        ),
+        tools=tools,
+    )
+
+    file_index = 0
+    for chunk in client.models.generate_content_stream(
+        model=model,
+        contents=contents,
+        config=generate_content_config,
+    ):
+        if (
+            chunk.candidates is None
+            or chunk.candidates[0].content is None
+            or chunk.candidates[0].content.parts is None
+        ):
+            continue
+        if chunk.candidates[0].content.parts[0].inline_data and chunk.candidates[0].content.parts[0].inline_data.data:
+            file_name = f"ENTER_FILE_NAME_{file_index}"
+            file_index += 1
+            inline_data = chunk.candidates[0].content.parts[0].inline_data
+            data_buffer = inline_data.data
+            file_extension = mimetypes.guess_extension(inline_data.mime_type)
+            save_binary_file(f"{file_name}{file_extension}", data_buffer)
+        else:
+            print(chunk.text)
+
+if __name__ == "__main__":
+    generate()
